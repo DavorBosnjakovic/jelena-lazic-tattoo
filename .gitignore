@@ -55,3 +55,7 @@ logs
 # Temporary files
 tmp/
 temp/
+.open-next
+.wrangler
+.dev.vars
+cloudflare-env.d.ts

@@ -8,6 +8,14 @@ export default function middleware(request: NextRequest) {
   const host = request.headers.get('host') ?? ''
   const { pathname } = request.nextUrl
 
+  // www -> bez www. Kanonski domen je apex, isto kao sto je bilo na Vercelu.
+  if (host.startsWith('www.')) {
+    const url = new URL(request.url)
+    url.host = host.slice(4)
+    url.protocol = 'https:'
+    return NextResponse.redirect(url.toString(), 301)
+  }
+
   // Admin subdomain (admin.<domain>): serve the admin app at its root
   if (host.startsWith('admin.')) {
     if (!pathname.startsWith('/admin')) {

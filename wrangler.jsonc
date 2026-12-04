@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "jela-website",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": [
+    // Node.js API u Workersu
+    "nodejs_compat",
+    // dozvoljava fetch na javne URL-ove iz aplikacije
+    "global_fetch_strictly_public"
+  ],
+  "routes": [
+    { "pattern": "jelenalazictattoo.com", "custom_domain": true },
+    { "pattern": "www.jelenalazictattoo.com", "custom_domain": true },
+    { "pattern": "admin.jelenalazictattoo.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "jela-website"
+    }
+  ],
+  "images": {
+    // optimizacija slika preko Cloudflare Images
+    "binding": "IMAGES"
+  }
+}

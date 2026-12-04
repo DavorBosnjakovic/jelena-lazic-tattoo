@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "jela-referral-cron",
+  "main": "index.js",
+  "compatibility_date": "2026-11-25",
+  "triggers": {
+    // 1. u mjesecu u 09:00 UTC - isto kao sto je bilo u vercel.json
+    "crons": ["0 9 1 * *"]
+  },
+  "vars": {
+    "SITE_URL": "https://jelenalazictattoo.com"
+  }
+}
