@@ -137,38 +137,13 @@ export default function Header() {
       })
     }
 
-    if (overHero) {
-      const assemble = () => {
-        const progress = clamp(window.scrollY / (window.innerHeight * 0.45))
-
-        // The bar itself only darkens once its contents are on their way, so
-        // an empty strip never sits over the hero.
-        header.style.backgroundColor = `rgb(var(--color-background) / ${(progress * 0.85).toFixed(3)})`
-        header.style.pointerEvents = progress > 0.08 ? 'auto' : 'none'
-
-        place(progress)
-      }
-
-      assemble()
-      window.addEventListener('scroll', assemble, { passive: true })
-      const onResize = () => {
-        parts = visible()
-        assemble()
-      }
-      window.addEventListener('resize', onResize, { passive: true })
-      return () => {
-        window.removeEventListener('scroll', assemble)
-        window.removeEventListener('resize', onResize)
-        clear()
-      }
-    }
-
-    // Everywhere else the bar is simply there from the start, so the same
-    // sequence is played once off a clock. Tied to the scroll it would wait
-    // for a scroll that on a short page never comes.
+    // The row is played off a clock, the home page included. Tied to the
+    // scroll it waits for a scroll that on a short page never comes, and on
+    // the home page it held the bar hostage to the visitor moving the wheel.
     const RUN = 1200
     let frame = 0
     let startedAt = 0
+    let safety = 0
 
     const step = (now: number) => {
       if (!startedAt) startedAt = now
@@ -178,20 +153,87 @@ export default function Header() {
       else frame = 0
     }
 
-    place(0)
-    frame = window.requestAnimationFrame(step)
+    const assemble = () => {
+      // Handed back to the stylesheet: over the hero it was held off while
+      // the row was out of sight.
+      header.style.pointerEvents = ''
+      frame = window.requestAnimationFrame(step)
 
-    // A tab opened in the background is never given a frame, and the bar would
-    // sit invisible until somebody looked at it. This puts it home regardless.
-    const safety = window.setTimeout(() => {
-      if (frame) window.cancelAnimationFrame(frame)
-      frame = 0
-      place(1)
-    }, RUN + 900)
+      // A tab opened in the background is never given a frame, and the bar
+      // would sit invisible until somebody looked at it. This puts it home
+      // regardless.
+      safety = window.setTimeout(() => {
+        if (frame) window.cancelAnimationFrame(frame)
+        frame = 0
+        place(1)
+      }, RUN + 900)
+    }
+
+    place(0)
+
+    const onResize = () => {
+      parts = visible()
+    }
+    window.addEventListener('resize', onResize, { passive: true })
+
+    let paint: (() => void) | undefined
+    let watcher: MutationObserver | undefined
+    let wait = 0
+
+    if (overHero) {
+      // Over the hero the bar carries no colour of its own; it darkens as the
+      // page moves away from the hero. That part still follows the scroll -
+      // only the row inside it no longer does.
+      paint = () => {
+        const progress = clamp(window.scrollY / (window.innerHeight * 0.45))
+        header.style.backgroundColor = `rgb(var(--color-background) / ${(progress * 0.85).toFixed(3)})`
+      }
+      paint()
+      window.addEventListener('scroll', paint, { passive: true })
+
+      // Nothing reaches a bar that is not there yet.
+      header.style.pointerEvents = 'none'
+
+      // The intro puts `intro-done` on the document when it clears, whether
+      // it ran to the end or the visitor cut it short, and the wordmark then
+      // spirals up over 1.9s. The row sets off while that is still settling,
+      // so it arrives just behind the logo rather than racing it.
+      const AFTER_INTRO = 1200
+      const done = () => document.documentElement.classList.contains('intro-done')
+
+      const follow = () => {
+        window.clearTimeout(wait)
+        wait = window.setTimeout(assemble, AFTER_INTRO)
+      }
+
+      if (done()) {
+        follow()
+      } else {
+        // Should the intro never hand over - no script, storage refused - the
+        // bar still arrives rather than staying invisible and unclickable.
+        wait = window.setTimeout(assemble, 6000)
+
+        watcher = new MutationObserver(() => {
+          if (!done()) return
+          watcher?.disconnect()
+          follow()
+        })
+        watcher.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['class'],
+        })
+      }
+    } else {
+      assemble()
+    }
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame)
       window.clearTimeout(safety)
+      window.clearTimeout(wait)
+      watcher?.disconnect()
+      if (paint) window.removeEventListener('scroll', paint)
+      window.removeEventListener('resize', onResize)
       clear()
     }
   }, [overHero])
