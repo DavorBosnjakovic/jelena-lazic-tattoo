@@ -35,12 +35,30 @@ export default function LocaleSwitcher() {
 
   const serbian = activeLocale === 'sr'
 
+  const switchTo = (target: string) => {
+    // Most pages sit at the same address in both languages, so the path is
+    // simply carried over. Blog posts do not - each one has its own slug per
+    // language - and carrying the path over landed on a post that does not
+    // exist. Those pages name the other language's address in the head, for
+    // search engines, and the switch follows the same link.
+    const alternate = document
+      .querySelector(`link[rel="alternate"][hreflang="${target}"]`)
+      ?.getAttribute('href')
+
+    // The router puts the language back on, so it is handed the bare path.
+    const next = alternate
+      ? new URL(alternate, window.location.origin).pathname.replace(/^\/sr(?=\/|$)/, '') || '/'
+      : pathname
+
+    router.replace(next, { locale: target })
+  }
+
   return (
     <label className="switch" title={t(serbian ? 'sr' : 'en')}>
       <input
         type="checkbox"
         checked={serbian}
-        onChange={() => router.replace(pathname, { locale: serbian ? 'en' : 'sr' })}
+        onChange={() => switchTo(serbian ? 'en' : 'sr')}
         aria-label={t(serbian ? 'en' : 'sr')}
       />
       <span className="slider">

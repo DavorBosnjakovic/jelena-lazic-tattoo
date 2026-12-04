@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { Link } from '@/i18n/navigation'
+import { Link, redirect } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import RevealOnScroll from '@/components/ui/RevealOnScroll'
 import { getPost, posts, blogPath, type Locale, type PostBlock } from '@/content/blog/posts'
@@ -171,7 +171,19 @@ export default async function BlogPostPage({
   const { locale, slug } = await params
   setRequestLocale(locale)
   const entry = getPost(locale as Locale, slug)
-  if (!entry) notFound()
+
+  // A post has its own address in each language. Arriving with the other
+  // language's slug - a link shared from the other version, or a visitor
+  // whose language cookie sends an English address to /sr - is the same post
+  // asked for by its other name, so it goes to the address that exists
+  // rather than to a 404.
+  if (!entry) {
+    const post = posts.find((p) =>
+      routing.locales.some((other) => p.content[other].slug === slug)
+    )
+    if (post) redirect({ href: `/blog/${post.content[locale as Locale].slug}`, locale })
+    notFound()
+  }
   const { post, content } = entry
   const t = await getTranslations('blog')
 
