@@ -10,6 +10,7 @@
     "home": "Home",
     "about": "About Me",
     "portfolio": "Portfolio",
+    "blog": "Blog",
     "store": "Store",
     "contact": "Contact",
     "refer": "Refer Me",
@@ -33,7 +34,7 @@
   },
   "statement": {
     "label": "About the work",
-    "text": "Every tattoo starts as a conversation. I draw for your skin alone, so the line you carry is a line nobody else wears. Some ideas arrive finished and some take a few sittings to find their shape. Either way, nothing goes on the skin until it feels right to both of us."
+    "text": "Every tattoo starts as a conversation. Some ideas arrive finished, and some take a few meetings to find their final shape. Either way, nothing goes on the skin until two things line up: what you want, and my own judgement of whether that final idea will look right once it sits on the body. I love working on my own designs, but your ideas are always welcome!"
   },
   "carousel": {
     "title": "Portfolio",
@@ -59,8 +60,8 @@
     "metaDescription": "Learn about Jelena Lazić, academic painter and professional tattoo artist in Belgrade. Combining artistic excellence with tattooing since 2013.",
     "title": "About Me",
     "imageAlt": "Jelena Lazić - Tattoo Artist",
-    "p1": "An academic painter, I graduated from the Faculty of Applied Arts, Department of Mural Painting. After successful mural projects, I participated in numerous group exhibitions, exploring the boundaries of visual expression through various mediums.",
-    "p2": "Since 2013, I have been working as a tattoo artist, combining my artistic skills with this unique medium. My tattoos often reflect influences from my painting style-bringing the same attention to composition, color theory, and narrative that I developed in my fine art practice.",
+    "p1": "I am Jelena Lazić, an academic painter and tattoo artist. I graduated from the Faculty of Applied Arts, Department of Mural Painting, as a Young Talents of Serbia scholarship recipient. After successful mural and mosaic projects, I took part in numerous group exhibitions, exploring the boundaries of visual expression through various mediums. Since 2012 I have been a member of ULUPUDS and hold the status of independent artist.",
+    "p2": "Since 2013, I have been working as a tattoo artist, combining my artistic skills with this unique medium. My tattoos often reflect influences from my painting style - bringing the same attention to composition, color choices and narrative that I developed in my fine art practice.",
     "p3": "I currently live and work in Belgrade, where I continue to develop my artistic expression. Each tattoo is approached as a unique artistic collaboration, combining technical mastery with creative vision to create lasting works of art on skin.",
     "educationTitle": "Education",
     "educationText": "Faculty of Applied Arts, Department of Mural Painting. Academic training in traditional and contemporary art techniques, with focus on large-scale visual composition.",
@@ -239,5 +240,18 @@
     "text": "You will also find me on Inkformer, the platform for tattoo artists and their clients - my work, client reviews and booking, all in one place.",
     "cta": "View my Inkformer profile",
     "button": "Inkformer profile"
+  },
+  "blog": {
+    "metaTitle": "Blog - tattoo advice and studio notes",
+    "metaDescription": "Advice on tattoo care, preparing for an appointment and how the work is done, written by Belgrade tattoo artist and academic painter Jelena Lazić.",
+    "title": "Blog",
+    "subtitle": "Advice on care, preparation and everything worth knowing before and after a tattoo.",
+    "readMore": "Read the post",
+    "back": "All posts",
+    "faqTitle": "Frequently asked questions",
+    "ctaTitle": "Thinking about a tattoo?",
+    "ctaText": "Tell me your idea and we will find a date that works.",
+    "ctaButton": "Get in touch",
+    "empty": "The first post is on its way."
   }
 }

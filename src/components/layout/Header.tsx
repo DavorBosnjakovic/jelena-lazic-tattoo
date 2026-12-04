@@ -15,6 +15,7 @@ import SocialIcon from '@/components/ui/SocialIcon'
 const navItems = [
   { key: 'about', href: '/about' },
   { key: 'portfolio', href: '/portfolio' },
+  { key: 'blog', href: '/blog' },
   { key: 'refer', href: '/preporuci' },
   { key: 'contact', href: '/contact' },
 ] as const
@@ -98,6 +99,13 @@ export default function Header() {
       const viewport = window.innerHeight
       if (parts.length === 0) parts = visible()
 
+      // A part takes 0.3 to arrive, so the last one has to set off by 0.7 or
+      // the run ends with it still in flight - left hanging below the bar at
+      // part opacity, which is what an eighth part did. Seven fit at the
+      // 0.115 the sequence was tuned to; beyond that the gap closes up on
+      // its own so the row always lands inside the run.
+      const gap = parts.length > 1 ? Math.min(0.115, 0.7 / (parts.length - 1)) : 0
+
       parts.forEach((part, index) => {
         // Well apart, and each one quick. At a step of 0.07 against a climb
         // lasting 0.55 the parts overlapped almost entirely, and a row that
@@ -105,7 +113,7 @@ export default function Header() {
         // as seven things arriving one after another. Seven parts at a step
         // of 0.115 leaves the last of them setting off at 0.69 and home by
         // 0.99, so the whole row still lands inside the run it is given.
-        const start = index * 0.115
+        const start = index * gap
         const risen = ease(clamp((progress - start) / 0.3))
 
         if (risen === 1) {

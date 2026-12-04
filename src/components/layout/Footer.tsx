@@ -7,6 +7,7 @@ import SocialIcon from '@/components/ui/SocialIcon'
 const menuLinks = [
   { key: 'about', href: '/about' },
   { key: 'portfolio', href: '/portfolio' },
+  { key: 'blog', href: '/blog' },
   { key: 'store', href: '/store' },
   { key: 'contact', href: '/contact' },
   { key: 'refer', href: '/preporuci' },

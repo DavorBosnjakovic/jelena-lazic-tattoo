@@ -10,6 +10,7 @@
     "home": "Početna",
     "about": "O meni",
     "portfolio": "Portfolio",
+    "blog": "Blog",
     "store": "Prodavnica",
     "contact": "Kontakt",
     "refer": "Preporuči me",
@@ -33,7 +34,7 @@
   },
   "statement": {
     "label": "O radu",
-    "text": "Svaka tetovaža počinje razgovorom. Crtam za tvoju kožu i ni za čiju drugu, pa linija koju nosiš nije ničija osim tvoja. Neke ideje dođu gotove, a nekima treba par susreta da nađu svoj oblik. U svakom slučaju, ništa ne ide na kožu dok ne sjedne oboma."
+    "text": "Svaka tetovaža počinje razgovorom. Neke ideje dođu gotove, a nekima treba par susreta da nađu svoj finalni oblik. U svakom slučaju, ništa ne ide na kožu dok se ne usklade i tvoje želje i moj kriterijum po kom smatram da li je ta finalna ideja ona koja će dobro izgledati kada se pozicionira na telu. Volim da radim svoj dizajn, ali su i vaše ideje uvek dobrodošle!"
   },
   "carousel": {
     "title": "Portfolio",
@@ -59,8 +60,8 @@
     "metaDescription": "Upoznajte Jelenu Lazić, akademsku slikarku i profesionalnu tatu umetnicu u Beogradu. Spoj umetničke izvrsnosti i tetoviranja od 2013. godine.",
     "title": "O meni",
     "imageAlt": "Jelena Lazić - tatu umetnica",
-    "p1": "Akademska sam slikarka, diplomirala sam na Fakultetu primenjenih umetnosti, na Odseku za zidno slikarstvo. Nakon uspešnih projekata murala, učestvovala sam na brojnim grupnim izložbama, istražujući granice vizuelnog izraza kroz različite medije.",
-    "p2": "Od 2013. godine radim kao tatu umetnica, spajajući svoje umetničke veštine sa ovim jedinstvenim medijem. Moje tetovaže često odražavaju uticaje mog slikarskog stila - donoseći istu pažnju prema kompoziciji, teoriji boja i naraciji koju sam razvila u svom likovnom radu.",
+    "p1": "Ja sam Jelena Lazić, akademska slikarka i tattoo artist. Diplomirala sam na Fakultetu primenjenih umetnosti, na Odseku za zidno slikarstvo, kao stipendista za Mlade talente Srbije. Nakon uspešnih projekata izrade murala i mozaika, učestvovala sam na brojnim grupnim izložbama, istražujući granice vizuelnog izraza kroz različite medije. Od 2012. godine sam član ULUPUDS-a i imam status samostalnog umetnika.",
+    "p2": "Od 2013. godine radim kao tattoo umetnica, spajajući svoje umetničke veštine sa ovim jedinstvenim medijem. Moje tetovaže često odražavaju uticaje mog slikarskog stila - donoseći istu pažnju prema kompoziciji, izboru boja i naraciji koju sam razvila u svom likovnom radu.",
     "p3": "Trenutno živim i radim u Beogradu, gde nastavljam da razvijam svoj umetnički izraz. Svakoj tetovaži pristupam kao jedinstvenoj umetničkoj saradnji, spajajući tehničko majstorstvo i kreativnu viziju kako bih stvorila trajna umetnička dela na koži.",
     "educationTitle": "Obrazovanje",
     "educationText": "Fakultet primenjenih umetnosti, Odsek za zidno slikarstvo. Akademsko obrazovanje u tradicionalnim i savremenim likovnim tehnikama, sa fokusom na vizuelnu kompoziciju velikog formata.",
@@ -239,5 +240,18 @@
     "text": "Naći ćete me i na Inkformeru, platformi za tatu umetnike i njihove klijente - moji radovi, utisci klijenata i zakazivanje, sve na jednom mestu.",
     "cta": "Pogledajte moj Inkformer profil",
     "button": "Inkformer profil"
+  },
+  "blog": {
+    "metaTitle": "Blog - saveti o tetovažama i nega tetovaže",
+    "metaDescription": "Saveti o nezi tetovaže, pripremi za termin i samom procesu tetoviranja, iz prve ruke. Piše Jelena Lazić, tatu umetnica i akademska slikarka iz Beograda.",
+    "title": "Blog",
+    "subtitle": "Saveti o nezi, pripremi i svemu što je dobro znati pre i posle tetoviranja.",
+    "readMore": "Pročitaj tekst",
+    "back": "Svi tekstovi",
+    "faqTitle": "Česta pitanja",
+    "ctaTitle": "Razmišljate o tetovaži?",
+    "ctaText": "Javite mi svoju ideju i naći ćemo termin koji vam odgovara.",
+    "ctaButton": "Kontaktirajte me",
+    "empty": "Prvi tekst stiže uskoro."
   }
 }
