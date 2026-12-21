@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/admin-auth'
 import { getServiceClient } from '@/lib/supabase-server'
-import { creditBalance, Referral } from '@/lib/referral'
+import { creditBalancePercent, Referral } from '@/lib/referral'
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAdmin(request)
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Nema aktivnih popusta za ovog klijenta' }, { status: 409 })
   }
 
-  const redeemedEur = creditBalance(active, now)
+  const redeemedPercent = creditBalancePercent(active, now)
 
   const { error: updateError } = await supabase
     .from('referrals')
@@ -57,5 +57,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Database error' }, { status: 500 })
   }
 
-  return NextResponse.json({ redeemedEur, count: active.length })
+  return NextResponse.json({ redeemedPercent, count: active.length })
 }

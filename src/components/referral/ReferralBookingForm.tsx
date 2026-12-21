@@ -22,6 +22,7 @@ export default function ReferralBookingForm({ code }: { code: string }) {
     register,
     handleSubmit,
     reset,
+    getValues,
     formState: { errors },
   } = useForm<FormData>()
 
@@ -80,17 +81,19 @@ export default function ReferralBookingForm({ code }: { code: string }) {
 
       <div>
         <label htmlFor="email" className="block text-sm font-body font-semibold mb-2">
-          {t('emailLabel')} <span className="text-accent">*</span>
+          {t('emailLabel')} <span className="text-foreground/50">{t('contactHint')}</span>
         </label>
         <input
           id="email"
           type="email"
           {...register('email', {
-            required: t('emailRequired'),
             pattern: {
               value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
               message: t('emailInvalid'),
             },
+            validate: (value) =>
+              Boolean(value?.trim() || getValues('phone')?.trim()) || t('contactRequired'),
+            deps: ['phone'],
           })}
           className={`w-full px-4 py-3 border-2 bg-background text-foreground font-body focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all duration-200 ${
             errors.email ? 'border-red-500' : 'border-border focus:border-accent'
@@ -104,7 +107,7 @@ export default function ReferralBookingForm({ code }: { code: string }) {
 
       <div>
         <label htmlFor="phone" className="block text-sm font-body font-semibold mb-2">
-          {t('phoneLabel')} <span className="text-foreground/50">{t('phoneOptional')}</span>
+          {t('phoneLabel')} <span className="text-foreground/50">{t('contactHint')}</span>
         </label>
         <input
           id="phone"

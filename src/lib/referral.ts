@@ -72,21 +72,15 @@ export function isCreditActive(r: Referral, now = new Date()): boolean {
   return (
     r.status === 'completed' &&
     r.credit_status === 'active' &&
-    r.credit_eur !== null &&
     r.credit_expires_at !== null &&
     new Date(r.credit_expires_at) > now
   )
 }
 
-export function creditBalance(referrals: Referral[], now = new Date()): number {
-  return referrals
-    .filter((r) => isCreditActive(r, now))
-    .reduce((sum, r) => sum + Number(r.credit_eur), 0)
-}
-
-export function formatEur(amount: number): string {
-  const rounded = Math.round(amount * 100) / 100
-  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(2)} €`
+// Each active referral is worth CREDIT_PERCENT percentage points
+// off the referrer's next tattoo (1 client = 10%, 2 = 20%...)
+export function creditBalancePercent(referrals: Referral[], now = new Date()): number {
+  return referrals.filter((r) => isCreditActive(r, now)).length * CREDIT_PERCENT
 }
 
 export function formatDateSr(iso: string): string {

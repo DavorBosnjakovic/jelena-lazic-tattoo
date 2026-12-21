@@ -4,7 +4,6 @@
 import {
   CREDIT_PERCENT,
   formatDateSr,
-  formatEur,
   qrImageUrl,
   referralLandingUrl,
   referralStatusUrl,
@@ -120,8 +119,8 @@ export const referralEmails = {
         <p><strong>Kako funkcioniše:</strong></p>
         <ul>
           <li>Ko dođe na tetovažu s tvojim kodom dobija <strong>${CREDIT_PERCENT}% popusta</strong>.</li>
-          <li>Ti dobijaš <strong>${CREDIT_PERCENT}% vrednosti njegove tetovaže</strong> kao popust na svoju sledeću.</li>
-          <li>Popusti se sabiraju - više preporuka, veći popust.</li>
+          <li>Za svakog ko dođe s tvojim kodom ti dobijaš <strong>${CREDIT_PERCENT}% popusta na svoju sledeću tetovažu</strong>.</li>
+          <li>Popusti se sabiraju: 2 dovedena klijenta = 20%, 3 = 30%...</li>
         </ul>
         <p style="text-align: center;">
           <a href="${referralLandingUrl(data.code)}" class="button">Link za deljenje</a>
@@ -163,22 +162,21 @@ export const referralEmails = {
   creditEarned: (data: {
     name: string
     friendName: string
-    creditEur: number
-    balanceEur: number
+    balancePercent: number
     expiresAt: string
     secret: string
   }) => ({
-    subject: `Zaradio/la si ${formatEur(data.creditEur)} popusta!`,
+    subject: `Zaradio/la si još ${CREDIT_PERCENT}% popusta!`,
     html: wrap(
       'Tvoja preporuka se isplatila!',
       `
         <p>Zdravo ${data.name},</p>
         <p><strong>${data.friendName}</strong> je iskoristio/la tvoj kod - i time si zaradio/la:</p>
         <div class="highlight">
-          <div class="amount">${formatEur(data.creditEur)}</div>
+          <div class="amount">+${CREDIT_PERCENT}%</div>
           <p style="text-align: center; margin: 5px 0 0 0; color: #666;">popusta na tvoju sledeću tetovažu</p>
         </div>
-        <p>Tvoje ukupno stanje je sada <strong>${formatEur(data.balanceEur)}</strong>. Ovaj popust važi do <strong>${formatDateSr(data.expiresAt)}</strong>.</p>
+        <p>Tvoj ukupan popust na sledeću tetovažu je sada <strong>${data.balancePercent}%</strong>. Ovih ${CREDIT_PERCENT}% važi do <strong>${formatDateSr(data.expiresAt)}</strong>.</p>
         <p style="text-align: center;">
           <a href="${referralStatusUrl(data.secret)}" class="button">Pogledaj svoje stanje</a>
         </p>
@@ -189,16 +187,16 @@ export const referralEmails = {
   // 4. To the referrer, when credits are about to expire
   expiryReminder: (data: {
     name: string
-    expiringEur: number
+    expiringPercent: number
     expiresAt: string
     secret: string
   }) => ({
-    subject: `Podsetnik: ${formatEur(data.expiringEur)} popusta ti ističe ${formatDateSr(data.expiresAt)}`,
+    subject: `Podsetnik: ${data.expiringPercent}% popusta ti ističe ${formatDateSr(data.expiresAt)}`,
     html: wrap(
       'Tvoj popust uskoro ističe',
       `
         <p>Zdravo ${data.name},</p>
-        <p>samo da te podsetimo - imaš <strong>${formatEur(data.expiringEur)}</strong> popusta koji ističe <strong>${formatDateSr(data.expiresAt)}</strong>.</p>
+        <p>samo da te podsetimo - imaš <strong>${data.expiringPercent}%</strong> popusta koji ističe <strong>${formatDateSr(data.expiresAt)}</strong>.</p>
         <p>Ako planiraš novu tetovažu, javi se na vreme da ga iskoristiš!</p>
         <p style="text-align: center;">
           <a href="${referralStatusUrl(data.secret)}" class="button">Pogledaj svoje stanje</a>

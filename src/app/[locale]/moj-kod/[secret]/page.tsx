@@ -6,8 +6,8 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getServiceClient } from '@/lib/supabase-server'
 import {
-  creditBalance,
-  formatEur,
+  CREDIT_PERCENT,
+  creditBalancePercent,
   isCreditActive,
   Referral,
   Referrer,
@@ -67,13 +67,13 @@ export default async function ReferralStatusPage({
   const referrer = data as Referrer & { referrals: Referral[] }
   const now = new Date()
   const referrals = referrer.referrals ?? []
-  const balance = creditBalance(referrals, now)
+  const balance = creditBalancePercent(referrals, now)
 
   const completed = referrals
     .filter((r) => r.status === 'completed')
     .sort((a, b) => (b.completed_at ?? '').localeCompare(a.completed_at ?? ''))
   const pendingCount = referrals.filter((r) => r.status === 'pending').length
-  const totalEarned = completed.reduce((sum, r) => sum + Number(r.credit_eur ?? 0), 0)
+  const totalEarned = completed.length * CREDIT_PERCENT
 
   // Earliest expiry among currently active credits
   const activeExpirations = completed
@@ -100,7 +100,7 @@ export default async function ReferralStatusPage({
         {/* Balance */}
         <div className="p-8 bg-foreground/5 border border-border text-center mb-6">
           <p className="text-foreground/70 font-body mb-2">{t('balanceLabel')}</p>
-          <p className="text-5xl font-bold text-accent mb-2">{formatEur(balance)}</p>
+          <p className="text-5xl font-bold text-accent mb-2">{balance}%</p>
           {nextExpiry && (
             <p className="text-sm text-foreground/60">
               {t('expiresAt', { date: formatDate(nextExpiry, locale) })}
@@ -115,7 +115,7 @@ export default async function ReferralStatusPage({
             <p className="text-sm text-foreground/70">{t('statReferrals')}</p>
           </div>
           <div className="p-5 bg-foreground/5 border border-border text-center">
-            <p className="text-3xl font-bold">{formatEur(totalEarned)}</p>
+            <p className="text-3xl font-bold">{totalEarned}%</p>
             <p className="text-sm text-foreground/70">{t('statEarned')}</p>
           </div>
         </div>
@@ -159,7 +159,7 @@ export default async function ReferralStatusPage({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-accent">+{formatEur(Number(r.credit_eur ?? 0))}</p>
+                  <p className="font-bold text-accent">+{CREDIT_PERCENT}%</p>
                   <p className="text-sm text-foreground/60">{creditLabel(r)}</p>
                 </div>
               </div>

@@ -1,11 +1,12 @@
 // jela-website/src/app/api/admin/referrals/complete/route.ts
-// POST: mark a pending referral as completed with the tattoo price.
-// Computes the 10% credit, sets its 3-year expiry and emails the referrer.
+// POST: mark a pending referral as completed. Each completed referral is
+// worth CREDIT_PERCENT percentage points off the referrer's next tattoo
+// (1 client = 10%, 2 = 20%...). Sets the 3-year expiry and emails the referrer.
 
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/admin-auth'
 import { getServiceClient } from '@/lib/supabase-server'
-import { CREDIT_PERCENT, CREDIT_VALID_YEARS, creditBalance, Referral, Referrer } from '@/lib/referral'
+import { CREDIT_VALID_YEARS, creditBalancePercent, Referral, Referrer } from '@/lib/referral'
 import { referralEmails } from '@/lib/referral-emails'
 import { getResendClient, EMAIL_CONFIG } from '@/lib/resend'
 
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAdmin(request)
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
 
-  let body: { referralId?: string; priceEur?: number }
+  let body: { referralId?: string }
   try {
     body = await request.json()
   } catch {
@@ -21,9 +22,8 @@ export async function POST(request: NextRequest) {
   }
 
   const { referralId } = body
-  const priceEur = Number(body.priceEur)
-  if (!referralId || !Number.isFinite(priceEur) || priceEur <= 0 || priceEur > 100000) {
-    return NextResponse.json({ error: 'Neispravna cena' }, { status: 400 })
+  if (!referralId) {
+    return NextResponse.json({ error: 'Missing referralId' }, { status: 400 })
   }
 
   const supabase = getServiceClient()
@@ -41,7 +41,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Prijava je već obrađena' }, { status: 409 })
   }
 
-  const creditEur = Math.round(priceEur * CREDIT_PERCENT) / 100
   const completedAt = new Date()
   const expiresAt = new Date(completedAt)
   expiresAt.setFullYear(expiresAt.getFullYear() + CREDIT_VALID_YEARS)
@@ -50,8 +49,6 @@ export async function POST(request: NextRequest) {
     .from('referrals')
     .update({
       status: 'completed',
-      tattoo_price_eur: priceEur,
-      credit_eur: creditEur,
       credit_status: 'active',
       credit_expires_at: expiresAt.toISOString(),
       completed_at: completedAt.toISOString(),
@@ -68,12 +65,12 @@ export async function POST(request: NextRequest) {
 
   const referrer = referral.referrers as Referrer
 
-  // New balance = all active credits of this referrer
+  // New balance = 10% per active referral
   const { data: allReferrals } = await supabase
     .from('referrals')
     .select('*')
     .eq('referrer_id', referrer.id)
-  const balanceEur = creditBalance((allReferrals ?? []) as Referral[])
+  const balancePercent = creditBalancePercent((allReferrals ?? []) as Referral[])
 
   let emailSent = true
   try {
@@ -81,8 +78,7 @@ export async function POST(request: NextRequest) {
     const template = referralEmails.creditEarned({
       name: referrer.name,
       friendName: referral.friend_name,
-      creditEur,
-      balanceEur,
+      balancePercent,
       expiresAt: expiresAt.toISOString(),
       secret: referrer.secret,
     })
@@ -101,5 +97,5 @@ export async function POST(request: NextRequest) {
     emailSent = false
   }
 
-  return NextResponse.json({ referral: updated, creditEur, balanceEur, emailSent })
+  return NextResponse.json({ referral: updated, balancePercent, emailSent })
 }

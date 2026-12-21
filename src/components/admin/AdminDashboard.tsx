@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { getBrowserClient } from '@/lib/supabase-browser'
-import { creditBalance, formatEur, isCreditActive, Referral, Referrer } from '@/lib/referral'
+import { CREDIT_PERCENT, creditBalancePercent, isCreditActive, Referral, Referrer } from '@/lib/referral'
 
 type ReferrerWithReferrals = Referrer & { referrals: Referral[] }
 
@@ -315,25 +315,19 @@ function PendingCard({
   onChanged: () => void
   showToast: (msg: string) => void
 }) {
-  const [price, setPrice] = useState('')
-  const [completing, setCompleting] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const complete = async () => {
-    const priceEur = Number(price.replace(',', '.'))
-    if (!Number.isFinite(priceEur) || priceEur <= 0) {
-      showToast('Unesi ispravnu cenu')
-      return
-    }
+    if (!window.confirm(`Označiti tetovažu za "${referral.friend_name}" kao obavljenu? ${referrer.name} dobija +${CREDIT_PERCENT}% popusta na svoju sledeću tetovažu.`)) return
     setBusy(true)
     const res = await authFetch('/api/admin/referrals/complete', {
       method: 'POST',
-      body: JSON.stringify({ referralId: referral.id, priceEur }),
+      body: JSON.stringify({ referralId: referral.id }),
     })
     setBusy(false)
     if (res.ok) {
       const body = await res.json()
-      showToast(`${referrer.name} je dobio/la ${formatEur(body.creditEur)} kredita ✓`)
+      showToast(`${referrer.name} sada ima ${body.balancePercent}% popusta ✓`)
       onChanged()
     } else {
       const body = await res.json().catch(() => ({}))
@@ -375,64 +369,22 @@ function PendingCard({
         {referral.message && <p className="text-foreground/60 whitespace-pre-wrap">{referral.message}</p>}
       </div>
 
-      {completing ? (
-        <div className="space-y-3">
-          <label className="block text-sm font-semibold">
-            Cena tetovaže (pre popusta), u evrima:
-            <input
-              type="number"
-              inputMode="decimal"
-              min="1"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              placeholder="npr. 150"
-              className="mt-1 w-full px-4 py-3 rounded-md border-2 border-border bg-background text-foreground focus:border-accent focus:outline-none"
-              autoFocus
-            />
-          </label>
-          {price && Number(price.replace(',', '.')) > 0 && (
-            <p className="text-sm text-foreground/70">
-              → {referrer.name} dobija{' '}
-              <span className="text-accent font-bold">
-                {formatEur(Math.round(Number(price.replace(',', '.')) * 10) / 100)}
-              </span>{' '}
-              kredita
-            </p>
-          )}
-          <div className="flex gap-2">
-            <button
-              onClick={complete}
-              disabled={busy}
-              className="btn flex-1"
-            >
-              {busy ? 'Čuvanje...' : 'Potvrdi'}
-            </button>
-            <button
-              onClick={() => setCompleting(false)}
-              disabled={busy}
-              className="px-4 py-3 border-2 border-border rounded-md font-nav font-semibold"
-            >
-              Nazad
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex gap-2">
-          <button
-            onClick={() => setCompleting(true)}
-            className="btn flex-1"
-          >
-            Tetovaža obavljena
-          </button>
-          <button
-            onClick={dismiss}
-            disabled={busy}
-            className="px-4 py-3 border-2 border-border rounded-md font-nav font-semibold text-foreground/60 hover:text-foreground"
-          >
-            Odbaci
-          </button>
-        </div>
-      )}
+      <div className="flex gap-2">
+        <button
+          onClick={complete}
+          disabled={busy}
+          className="btn flex-1"
+        >
+          {busy ? 'Čuvanje...' : 'Tetovaža obavljena'}
+        </button>
+        <button
+          onClick={dismiss}
+          disabled={busy}
+          className="px-4 py-3 border-2 border-border rounded-md font-nav font-semibold text-foreground/60 hover:text-foreground"
+        >
+          Odbaci
+        </button>
+      </div>
     </div>
   )
 }
@@ -510,13 +462,13 @@ function ClientCard({
 
   const now = new Date()
   const referrals = referrer.referrals ?? []
-  const balance = creditBalance(referrals, now)
+  const balance = creditBalancePercent(referrals, now)
   const completed = referrals
     .filter((r) => r.status === 'completed')
     .sort((a, b) => (b.completed_at ?? '').localeCompare(a.completed_at ?? ''))
 
   const redeem = async () => {
-    if (!window.confirm(`Označiti ${formatEur(balance)} kao iskorišćeno za ${referrer.name}?`)) return
+    if (!window.confirm(`Označiti popust od ${balance}% kao iskorišćen za ${referrer.name}? Brojanje kreće iznova.`)) return
     setBusy(true)
     const res = await authFetch('/api/admin/redeem', {
       method: 'POST',
@@ -525,7 +477,7 @@ function ClientCard({
     setBusy(false)
     if (res.ok) {
       const body = await res.json()
-      showToast(`Iskorišćeno ${formatEur(body.redeemedEur)} ✓`)
+      showToast(`Iskorišćeno ${body.redeemedPercent}% popusta ✓`)
       onChanged()
     } else {
       const body = await res.json().catch(() => ({}))
@@ -539,6 +491,31 @@ function ClientCard({
       showToast('Link kopiran ✓')
     } catch {
       showToast('Kopiranje nije uspelo')
+    }
+  }
+
+  const copyStatus = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin.replace(/^https?:\/\/admin\./, 'https://')}/sr/moj-kod/${referrer.secret}`)
+      showToast('Link stanja kopiran - samo za ovog klijenta ✓')
+    } catch {
+      showToast('Kopiranje nije uspelo')
+    }
+  }
+
+  const resendEmail = async () => {
+    if (!window.confirm(`Ponovo poslati email s kodom na ${referrer.email}?`)) return
+    setBusy(true)
+    const res = await authFetch('/api/admin/referrers/resend', {
+      method: 'POST',
+      body: JSON.stringify({ referrerId: referrer.id }),
+    })
+    setBusy(false)
+    if (res.ok) {
+      showToast('Email poslat ✓')
+    } else {
+      const body = await res.json().catch(() => ({}))
+      showToast(body.error || 'Greška - pokušaj ponovo')
     }
   }
 
@@ -580,7 +557,7 @@ function ClientCard({
         </div>
         <div className="text-right">
           <p className={`font-bold ${balance > 0 ? 'text-accent' : 'text-foreground/40'}`}>
-            {formatEur(balance)}
+            {balance}%
           </p>
           <p className="text-xs text-foreground/50">{completed.length} preporuka</p>
         </div>
@@ -596,7 +573,7 @@ function ClientCard({
               disabled={busy}
               className="btn btn-block"
             >
-              {busy ? 'Čuvanje...' : `Saldo iskorišćen (${formatEur(balance)})`}
+              {busy ? 'Čuvanje...' : `Popust iskorišćen (${balance}%)`}
             </button>
           )}
 
@@ -615,6 +592,21 @@ function ClientCard({
             + Dodaj prijavu ručno
           </button>
 
+          <button
+            onClick={resendEmail}
+            disabled={busy}
+            className="btn btn-block"
+          >
+            Pošalji email s kodom ponovo
+          </button>
+
+          <button
+            onClick={copyStatus}
+            className="btn btn-block"
+          >
+            Kopiraj link stanja
+          </button>
+
           {completed.length > 0 && (
             <div>
               <p className="text-sm font-semibold mb-2">Istorija preporuka:</p>
@@ -623,7 +615,7 @@ function ClientCard({
                   <div key={r.id} className="flex justify-between text-sm">
                     <span className="text-foreground/80">{r.friend_name}</span>
                     <span className="text-foreground/60">
-                      +{formatEur(Number(r.credit_eur ?? 0))} · {creditLabel(r)}
+                      +{CREDIT_PERCENT}% · {creditLabel(r)}
                     </span>
                   </div>
                 ))}

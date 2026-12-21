@@ -4,7 +4,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase-server'
-import { creditBalance, Referral, Referrer } from '@/lib/referral'
+import { creditBalancePercent, Referral, Referrer } from '@/lib/referral'
 import { referralEmails } from '@/lib/referral-emails'
 import { getResendClient, EMAIL_CONFIG } from '@/lib/resend'
 
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
   let sent = 0
 
   for (const { referrer, credits } of Array.from(byReferrer.values())) {
-    const expiringEur = creditBalance(credits, now)
+    const expiringPercent = creditBalancePercent(credits, now)
     // Earliest expiry date among this person's expiring credits
     const expiresAt = credits
       .map((c) => c.credit_expires_at!)
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
     try {
       const template = referralEmails.expiryReminder({
         name: referrer.name,
-        expiringEur,
+        expiringPercent,
         expiresAt,
         secret: referrer.secret,
       })
