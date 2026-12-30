@@ -1,4 +1,4 @@
-# Pings the Supabase database every 3 days so the free-tier project
+# Pings the Supabase database every day so the free-tier project
 # never auto-pauses from inactivity (free tier pauses after ~7 idle days).
 # The key below is the PUBLIC anon key - it is already embedded in the
 # website's own code, and the tables are locked by RLS, so it can read nothing.
@@ -7,7 +7,7 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 jobs:
